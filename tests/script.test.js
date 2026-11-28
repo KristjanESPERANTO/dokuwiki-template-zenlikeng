@@ -960,6 +960,7 @@ async function createPage(
       </header>
       <button id="toggle_sidebar" aria-controls="dokuwiki__aside" aria-expanded="false">Sidebar</button>
       <nav id="dokuwiki__aside"><a href="#sidebar">Sidebar link</a></nav>
+      <div id="dokuwiki__site"></div>
       <main id="dokuwiki__content"><div class="page"></div><nav id="zenlike__back-to-top" hidden><ul><li class="action top"><a href="#dokuwiki__top">Back to top</a></li></ul></nav></main>
       <div class="diffoptions">
         <form>
@@ -1053,6 +1054,10 @@ async function createPage(
       dom.window.innerHeight = height;
       dom.window.dispatchEvent(new dom.window.Event('resize'));
     },
+    setScrollY(position) {
+      dom.window.scrollY = position;
+      dom.window.dispatchEvent(new dom.window.Event('scroll'));
+    },
     setMobile(value) {
       matches = value;
       for (const listener of listeners) listener();
@@ -1124,19 +1129,62 @@ test('enhances linked and text menu parents with accessible dropdowns', async ()
   dom.window.close();
 });
 
-test('shows back to top only for content over 1.5 viewport heights', async () => {
-  const { document, dom, setContentHeight, setViewportHeight } =
+test('shows back to top after scrolling on long pages', async () => {
+  const { document, dom, setContentHeight, setViewportHeight, setScrollY } =
     await createPage();
   const backToTop = document.getElementById('zenlike__back-to-top');
   setViewportHeight(800);
   setContentHeight(1200);
+  setScrollY(401);
   assert.equal(backToTop.hidden, true);
   setContentHeight(1201);
   assert.equal(backToTop.hidden, false);
+  setScrollY(400);
+  assert.equal(backToTop.hidden, true);
+  setScrollY(401);
+  assert.equal(backToTop.hidden, false);
   setViewportHeight(900);
   assert.equal(backToTop.hidden, true);
+  setScrollY(451);
   setContentHeight(1351);
   assert.equal(backToTop.hidden, false);
+  const link = backToTop.querySelector('a');
+  link.focus();
+  setScrollY(0);
+  assert.equal(backToTop.hidden, false);
+  link.blur();
+  assert.equal(backToTop.hidden, true);
+  dom.window.close();
+});
+
+test('places back to top outside the site only when there is room', async () => {
+  const { document, dom, setContentHeight, setScrollY } = await createPage();
+  const site = document.getElementById('dokuwiki__site');
+  const backToTop = document.getElementById('zenlike__back-to-top');
+  dom.window.innerWidth = 1000;
+  setContentHeight(2000);
+  setScrollY(500);
+  site.getBoundingClientRect = () => ({ left: 63, right: 937 });
+  dom.window.dispatchEvent(new dom.window.Event('resize'));
+  assert.equal(backToTop.classList.contains('is-outside'), false);
+  site.getBoundingClientRect = () => ({ left: 64, right: 936 });
+  dom.window.dispatchEvent(new dom.window.Event('resize'));
+  assert.equal(backToTop.classList.contains('is-outside'), true);
+  document.documentElement.dir = 'rtl';
+  site.getBoundingClientRect = () => ({ left: 63, right: 900 });
+  dom.window.dispatchEvent(new dom.window.Event('resize'));
+  assert.equal(backToTop.classList.contains('is-outside'), false);
+  site.getBoundingClientRect = () => ({ left: 64, right: 900 });
+  dom.window.dispatchEvent(new dom.window.Event('resize'));
+  assert.equal(backToTop.classList.contains('is-outside'), true);
+  let measurements = 0;
+  site.getBoundingClientRect = () => {
+    measurements += 1;
+    return { left: 64, right: 900 };
+  };
+  setScrollY(600);
+  setScrollY(700);
+  assert.equal(measurements, 0);
   dom.window.close();
 });
 

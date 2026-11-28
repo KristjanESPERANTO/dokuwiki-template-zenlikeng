@@ -239,9 +239,19 @@
     color: var(--zenlike-link);
   }
 
+  :root[data-theme='dark'].js #zenlike__back-to-top a {
+    background: color-mix(in srgb, var(--zenlike-surface) 80%, transparent);
+    color: var(--zenlike-text-neutral);
+  }
+
   :root[data-theme='dark'] #zenlike__back-to-top a:hover,
   :root[data-theme='dark'] #zenlike__back-to-top a:focus-visible {
     background: var(--zenlike-surface-raised);
+  }
+
+  :root[data-theme='dark'].js #zenlike__back-to-top a:hover,
+  :root[data-theme='dark'].js #zenlike__back-to-top a:focus-visible {
+    color: var(--zenlike-link);
   }
 
   :root[data-theme='dark'] #zenlike__tools {

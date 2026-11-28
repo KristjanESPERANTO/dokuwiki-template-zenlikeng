@@ -1450,6 +1450,20 @@ nav.breadcrumb-trace {
   padding: 0 2em;
 }
 
+.js #zenlike__back-to-top:not([hidden]) {
+  position: sticky;
+  bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
+  z-index: 10;
+  box-sizing: border-box;
+  padding: 0 1rem;
+  pointer-events: none;
+}
+
+.js #zenlike__back-to-top.is-outside:not([hidden]) {
+  margin-inline-end: -7px;
+  padding-inline-end: 0;
+}
+
 #zenlike__back-to-top ul {
   margin: 0;
   padding: 0;
@@ -1472,6 +1486,30 @@ nav.breadcrumb-trace {
   text-decoration: none;
 }
 
+.js #zenlike__back-to-top a {
+  border: 1px solid var(--zenlike-border, __border__);
+  background: var(--zenlike-surface, __background__);
+  background: color-mix(
+    in srgb,
+    var(--zenlike-surface, __background__) 70%,
+    transparent
+  );
+  box-shadow: 0 1px 5px rgba(0, 0, 0, 0.12);
+  color: __text_neu__;
+  pointer-events: auto;
+}
+
+.js #zenlike__back-to-top.is-outside a {
+  border-inline-start: 0;
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+  transform: translateX(100%);
+}
+
+.js[dir='rtl'] #zenlike__back-to-top.is-outside a {
+  transform: translateX(-100%);
+}
+
 #zenlike__back-to-top a span {
   position: absolute;
   width: 1px;
@@ -1484,11 +1522,19 @@ nav.breadcrumb-trace {
 #zenlike__back-to-top svg {
   width: 1.25rem;
   height: 1.25rem;
+  stroke: currentColor;
+  stroke-width: 0.6;
+  stroke-linejoin: round;
 }
 
 #zenlike__back-to-top a:hover,
 #zenlike__back-to-top a:focus-visible {
   background: __background_neu__;
+}
+
+.js #zenlike__back-to-top a:hover,
+.js #zenlike__back-to-top a:focus-visible {
+  color: __link__;
 }
 
 #zenlike__back-to-top a:focus-visible {

@@ -481,19 +481,70 @@ function setupNavigationDropdowns() {
 function setupBackToTopVisibility() {
   const content = document.querySelector('#dokuwiki__content .page');
   const backToTop = document.getElementById('zenlike__back-to-top');
+  const site = document.getElementById('dokuwiki__site');
   if (!content || !backToTop) return;
 
-  function updateVisibility() {
-    backToTop.hidden =
-      content.offsetHeight <= document.defaultView.innerHeight * 1.5;
+  function updatePosition() {
+    if (!site) return;
+    const bounds = site.getBoundingClientRect();
+    const viewportWidth =
+      document.documentElement.clientWidth || document.defaultView.innerWidth;
+    const margin =
+      document.documentElement.dir === 'rtl'
+        ? bounds.left
+        : viewportWidth - bounds.right;
+    const rootFontSize =
+      parseFloat(
+        document.defaultView.getComputedStyle(document.documentElement)
+          .fontSize,
+      ) || 16;
+    backToTop.classList.toggle(
+      'is-outside',
+      margin >= 44 + rootFontSize * 1.25,
+    );
   }
 
-  document.defaultView.addEventListener('resize', updateVisibility);
-  document.defaultView.addEventListener('load', updateVisibility, {
-    once: true,
+  function shouldShow() {
+    return (
+      content.offsetHeight > document.defaultView.innerHeight * 1.5 &&
+      document.defaultView.scrollY > document.defaultView.innerHeight * 0.5
+    );
+  }
+
+  function updateVisibility() {
+    const wasHidden = backToTop.hidden;
+    backToTop.hidden =
+      !shouldShow() && !backToTop.contains(document.activeElement);
+    if (wasHidden && !backToTop.hidden) updatePosition();
+  }
+
+  document.defaultView.addEventListener('scroll', updateVisibility, {
+    passive: true,
+  });
+  document.defaultView.addEventListener('resize', () => {
+    updateVisibility();
+    if (!backToTop.hidden) updatePosition();
+  });
+  document.defaultView.addEventListener(
+    'load',
+    () => {
+      updateVisibility();
+      if (!backToTop.hidden) updatePosition();
+    },
+    {
+      once: true,
+    },
+  );
+  backToTop.addEventListener('focusout', (event) => {
+    if (!backToTop.contains(event.relatedTarget))
+      backToTop.hidden = !shouldShow();
   });
   if (document.defaultView.ResizeObserver) {
     new document.defaultView.ResizeObserver(updateVisibility).observe(content);
+    if (site)
+      new document.defaultView.ResizeObserver(() => {
+        if (!backToTop.hidden) updatePosition();
+      }).observe(site);
   }
   updateVisibility();
 }
