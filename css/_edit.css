@@ -157,8 +157,12 @@ div.picker button.toolbutton {
 .dokuwiki div.section_highlight::after {
   position: absolute;
   inset-block: 0;
-  width: 0.5em;
-  background: __background_alt__;
+  width: 3px;
+  background: color-mix(
+    in srgb,
+    var(--zenlike-highlight, __existing__) 60%,
+    var(--zenlike-page, __background__)
+  );
   content: '';
 }
 .dokuwiki div.section_highlight::before {

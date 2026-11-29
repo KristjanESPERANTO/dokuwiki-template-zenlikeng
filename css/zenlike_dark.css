@@ -75,6 +75,15 @@
     color: var(--zenlike-text);
   }
 
+  :root[data-theme='dark'] .dokuwiki div.section_highlight::before,
+  :root[data-theme='dark'] .dokuwiki div.section_highlight::after {
+    background: color-mix(
+      in srgb,
+      var(--zenlike-highlight) 80%,
+      var(--zenlike-page)
+    );
+  }
+
   :root[data-theme='dark'] h1,
   :root[data-theme='dark'] h2,
   :root[data-theme='dark'] h3,
