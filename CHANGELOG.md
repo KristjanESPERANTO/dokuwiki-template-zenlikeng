@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [7.9.2](https://github.com/KristjanESPERANTO/dokuwiki-template-zenlikeng/compare/v7.9.1...v7.9.2) (2026-12-09)
+
+### Bug Fixes
+
+* improve map popup contrast in dark mode ([845b297](https://github.com/KristjanESPERANTO/dokuwiki-template-zenlikeng/commit/845b297279e1a68ab0abaf4cf28116a41e2ad854))
+
 ## [7.9.1](https://github.com/KristjanESPERANTO/dokuwiki-template-zenlikeng/compare/v7.9.0...v7.9.1) (2026-11-29)
 
 ## [7.9.0](https://github.com/KristjanESPERANTO/dokuwiki-template-zenlikeng/compare/v7.8.1...v7.9.0) (2026-11-28)
